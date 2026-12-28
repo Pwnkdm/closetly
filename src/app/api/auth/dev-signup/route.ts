@@ -4,18 +4,15 @@ import { signupSchema } from "@/lib/validations";
 import { AppError, handleApiError } from "@/lib/utils/api-error";
 
 /**
- * Local development helper to create a pre-confirmed account when
- * Supabase's default email rate limit is exhausted.
- * Strictly disabled in production and unless SKIP_EMAIL_VERIFICATION=true.
+ * Creates a pre-confirmed user account when SKIP_EMAIL_VERIFICATION=true
+ * is explicitly configured on the server (e.g. while SMTP/rate limits are unavailable).
+ * Disabled whenever SKIP_EMAIL_VERIFICATION is unset or not "true".
  */
 export async function POST(request: Request) {
   try {
-    if (
-      process.env.NODE_ENV === "production" ||
-      process.env.SKIP_EMAIL_VERIFICATION !== "true"
-    ) {
+    if (process.env.SKIP_EMAIL_VERIFICATION !== "true") {
       throw new AppError(
-        "Unverified signup bypass is disabled in this environment.",
+        "Direct signup without email verification is disabled.",
         403,
         "BYPASS_DISABLED"
       );
@@ -25,7 +22,7 @@ export async function POST(request: Request) {
     const admin = createSupabaseAdminClient();
     if (!admin) {
       throw new AppError(
-        "SUPABASE_SECRET_KEY is required on the server to bypass email verification in development.",
+        "SUPABASE_SECRET_KEY is required on the server when SKIP_EMAIL_VERIFICATION=true.",
         503,
         "SERVICE_UNCONFIGURED"
       );
