@@ -22,13 +22,13 @@ import type { OutfitRecord } from "@/types";
 
 interface OutfitsManagerProps {
   initialOutfits: OutfitRecord[];
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
   availableCount: number;
 }
 
 export function OutfitsManager({
   initialOutfits,
-  openaiConfigured,
+  geminiConfigured,
   availableCount,
 }: OutfitsManagerProps) {
   const router = useRouter();
@@ -123,10 +123,10 @@ export function OutfitsManager({
 
   return (
     <div className="space-y-6">
-      {!openaiConfigured ? (
+      {!geminiConfigured ? (
         <ServiceNotice
-          title="OpenAI API key required for new outfit generation"
-          description="Set OPENAI_API_KEY in your server environment to compose new outfits from your wardrobe."
+          title="Gemini API key required for new outfit generation"
+          description="Set GEMINI_API_KEY in your server environment to compose new outfits from your wardrobe."
         />
       ) : null}
 
@@ -158,7 +158,7 @@ export function OutfitsManager({
           />
 
           <Button
-            disabled={generating || !openaiConfigured || availableCount < 2}
+            disabled={generating || !geminiConfigured || availableCount < 2}
             onClick={() => void handleGenerate()}
             className="shrink-0"
           >

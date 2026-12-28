@@ -151,7 +151,7 @@ export interface AiAnalysisResult {
 export interface ServiceAvailability {
   supabaseConfigured: boolean;
   databaseConfigured: boolean;
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
   resendConfigured: boolean;
   googleOauthEnabled: boolean;
 }

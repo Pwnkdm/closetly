@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
 import { getWardrobeItemById } from "@/features/wardrobe/service";
-import { isOpenAiConfigured } from "@/lib/env";
+import { isGeminiConfigured } from "@/lib/env";
 import { ItemDetailEditor } from "@/features/wardrobe/components/item-detail-editor";
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default async function WardrobeItemDetailPage({
   return (
     <ItemDetailEditor
       initialItem={item}
-      openaiConfigured={isOpenAiConfigured()}
+      geminiConfigured={isGeminiConfigured()}
     />
   );
 }

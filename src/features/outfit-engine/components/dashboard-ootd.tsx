@@ -29,7 +29,7 @@ interface DashboardOotdProps {
   recentItems: WardrobeItemRecord[];
   categoryCounts: Record<string, number>;
   availableCount: number;
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
 }
 
 export function DashboardOotd({
@@ -42,7 +42,7 @@ export function DashboardOotd({
   recentItems,
   categoryCounts,
   availableCount,
-  openaiConfigured,
+  geminiConfigured,
 }: DashboardOotdProps) {
   const router = useRouter();
   const [dailyOutfit, setDailyOutfit] = useState<OutfitRecord | null>(
@@ -178,10 +178,10 @@ export function DashboardOotd({
           </Button>
         </div>
 
-        {!openaiConfigured ? (
+        {!geminiConfigured ? (
           <ServiceNotice
             title="AI outfit engine awaiting API key"
-            description="Add OPENAI_API_KEY in your server environment to enable personalized daily outfit recommendations. You can still upload, organize, and browse your wardrobe."
+            description="Add GEMINI_API_KEY in your server environment to enable personalized daily outfit recommendations. You can still upload, organize, and browse your wardrobe."
           />
         ) : null}
 
@@ -231,7 +231,7 @@ export function DashboardOotd({
             </div>
             <Button
               size="lg"
-              disabled={generating || !openaiConfigured}
+              disabled={generating || !geminiConfigured}
               onClick={() => void handleGenerateDaily()}
             >
               <Sparkles className="h-4 w-4" />

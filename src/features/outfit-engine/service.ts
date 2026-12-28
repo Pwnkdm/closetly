@@ -9,13 +9,7 @@ import {
   outfits,
   wardrobeItems,
 } from "@/lib/db/schema";
-import { getOpenAiClient } from "@/lib/openai/client";
-import {
-  AI_OUTFIT_JSON_SCHEMA,
-  OUTFIT_ENGINE_SYSTEM_PROMPT,
-} from "@/lib/openai/prompts";
-import { getAiModels } from "@/lib/env";
-import { aiOutfitSuggestionSchema } from "@/lib/validations";
+import { generateOutfitWithGemini } from "@/lib/ai/outfit-generator";
 import { createSignedImageUrls } from "@/lib/supabase/storage";
 import { AppError } from "@/lib/utils/api-error";
 import { isValidUuid, getTodayInTimezone } from "@/lib/utils";
@@ -298,9 +292,6 @@ export async function generateOutfitRecommendation(params: {
     maxItems: 36,
   });
 
-  const client = getOpenAiClient();
-  const { stylist } = getAiModels();
-
   const serializedWardrobe = contextItems.map((item) => ({
     wardrobeItemId: item.id,
     name: item.name,
@@ -333,34 +324,12 @@ export async function generateOutfitRecommendation(params: {
     availableItems: serializedWardrobe,
   };
 
-  const response = await client.responses.create({
-    model: stylist,
-    instructions: OUTFIT_ENGINE_SYSTEM_PROMPT,
-    input: JSON.stringify(promptPayload),
-    text: {
-      format: {
-        type: "json_schema",
-        name: "outfit_recommendation",
-        strict: true,
-        schema: AI_OUTFIT_JSON_SCHEMA,
-      },
-    },
-  });
-
-  const rawText = response.output_text?.trim();
-  if (!rawText) {
-    throw new AppError("AI stylist did not return an outfit.", 502);
-  }
-
-  const parsed = aiOutfitSuggestionSchema.safeParse(JSON.parse(rawText));
-  if (!parsed.success) {
-    throw new AppError("AI returned an invalid outfit structure.", 502);
-  }
+  const suggestion = await generateOutfitWithGemini(promptPayload);
 
   const today = getTodayInTimezone(params.timezone);
   return persistVerifiedOutfit({
     userId: params.userId,
-    suggestion: parsed.data,
+    suggestion,
     userWardrobe: available,
     source: params.saveDaily ? "daily" : "engine",
     saveDailyDate: params.saveDaily ? today : undefined,

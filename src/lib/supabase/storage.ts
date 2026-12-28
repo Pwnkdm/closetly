@@ -50,6 +50,45 @@ export async function createSignedImageUrls(
   return result;
 }
 
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  avif: "image/avif",
+};
+
+/**
+ * Downloads an owned image directly from private Supabase storage on the server
+ * so image bytes can be analyzed without exposing private URLs externally.
+ */
+export async function downloadOwnedImage(
+  storagePath: string,
+  userId: string,
+  bucket: string = UPLOAD_CONSTRAINTS.storageBucket
+): Promise<{ bytes: Buffer; mimeType: string } | null> {
+  if (!storagePath || !assertPathOwnedByUser(storagePath, userId)) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .download(storagePath);
+
+  if (error || !data) {
+    return null;
+  }
+
+  const ext = storagePath.toLowerCase().split(".").pop() ?? "jpg";
+  const mimeType = data.type || EXT_TO_MIME[ext] || "image/jpeg";
+  const bytes = Buffer.from(await data.arrayBuffer());
+
+  return { bytes, mimeType };
+}
+
 export async function deleteUserStorageFolder(
   userId: string,
   bucket: string

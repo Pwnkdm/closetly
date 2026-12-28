@@ -8,12 +8,17 @@ export const metadata: Metadata = {
 };
 
 export default function SignupPage() {
+  const skipEmailVerification =
+    process.env.NODE_ENV !== "production" &&
+    process.env.SKIP_EMAIL_VERIFICATION === "true";
+
   return (
     <Suspense>
       <AuthForm
         mode="signup"
         supabaseConfigured={isSupabaseConfigured()}
         googleOauthEnabled={isGoogleOauthEnabled()}
+        skipEmailVerification={skipEmailVerification}
       />
     </Suspense>
   );

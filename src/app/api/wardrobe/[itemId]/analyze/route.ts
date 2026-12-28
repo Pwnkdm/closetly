@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireApiUser } from "@/lib/supabase/auth";
+import { downloadOwnedImage } from "@/lib/supabase/storage";
 import {
   getWardrobeItemById,
   updateWardrobeItem,
 } from "@/features/wardrobe/service";
-import { analyzeGarmentImage } from "@/features/ai-vision/service";
+import { analyzeClothingImage } from "@/features/ai-vision/service";
 import { consumeAiQuota, enforceRateLimit } from "@/lib/utils/rate-limit";
 import { AppError, handleApiError } from "@/lib/utils/api-error";
 
@@ -20,14 +21,16 @@ export async function POST(
     const { itemId } = await params;
     const item = await getWardrobeItemById(user.id, itemId);
 
-    if (!item.imageUrl) {
+    const image = await downloadOwnedImage(item.imagePath, user.id);
+    if (!image) {
       throw new AppError(
-        "Could not generate a temporary signed URL for image analysis.",
-        500
+        "Could not load the private garment image for analysis.",
+        500,
+        "IMAGE_LOAD_FAILED"
       );
     }
 
-    const analysis = await analyzeGarmentImage(item.imageUrl);
+    const analysis = await analyzeClothingImage(image);
 
     const updated = await updateWardrobeItem(user.id, item.id, {
       name: analysis.name,

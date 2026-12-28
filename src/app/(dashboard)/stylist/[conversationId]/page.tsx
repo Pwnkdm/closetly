@@ -7,7 +7,7 @@ import {
   listConversations,
 } from "@/features/ai-stylist/service";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
-import { isOpenAiConfigured } from "@/lib/env";
+import { isGeminiConfigured } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Styling Session",
@@ -40,7 +40,7 @@ export default async function StylistConversationPage({
         initialConversations={conversations}
         activeConversationId={conversationId}
         initialMessages={session.messages}
-        openaiConfigured={isOpenAiConfigured()}
+        geminiConfigured={isGeminiConfigured()}
       />
     </div>
   );

@@ -46,7 +46,7 @@ export default function TermsPage() {
           <p>
             Closetly applies reasonable daily AI usage quotas to maintain
             platform stability and relies on configured external services
-            (Supabase, OpenAI, Open-Meteo, and Resend) where enabled.
+            (Supabase, Google Gemini, Open-Meteo, and Resend) where enabled.
           </p>
         </section>
       </div>

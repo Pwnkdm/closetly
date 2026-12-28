@@ -4,7 +4,7 @@ import { ServiceNotice } from "@/components/shared/service-notice";
 import { StylistChatClient } from "@/features/ai-stylist/components/stylist-chat-client";
 import { listConversations } from "@/features/ai-stylist/service";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
-import { isDatabaseConfigured, isOpenAiConfigured } from "@/lib/env";
+import { isDatabaseConfigured, isGeminiConfigured } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Personal AI Stylist",
@@ -33,7 +33,7 @@ export default async function StylistPage() {
       <StylistChatClient
         initialConversations={conversations}
         initialMessages={[]}
-        openaiConfigured={isOpenAiConfigured()}
+        geminiConfigured={isGeminiConfigured()}
       />
     </div>
   );

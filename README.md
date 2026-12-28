@@ -2,7 +2,7 @@
 
 > **Your Wardrobe. Your Style. Your AI.**
 
-Closetly is a mobile-first, multi-user AI wardrobe management and personal styling platform built with Next.js App Router, Tailwind CSS v4, Supabase (Auth, PostgreSQL, Private Storage, RLS), Drizzle ORM, and the OpenAI Responses API.
+Closetly is a mobile-first, multi-user AI wardrobe management and personal styling platform built with Next.js App Router, Tailwind CSS v4, Supabase (Auth, PostgreSQL, Private Storage, RLS), Drizzle ORM, and the Google Gemini API (`@google/genai`).
 
 Closetly helps people dress better using the clothes they already own—no shopping feed clutter, no fabricated garments, and strict database-level isolation between users.
 
@@ -11,7 +11,7 @@ Closetly helps people dress better using the clothes they already own—no shopp
 - **Public editorial marketing site** (`/`, `/features`, `/how-it-works`, `/about`, `/privacy`, `/terms`) with full metadata, canonical URLs, JSON-LD, `sitemap.xml`, `robots.txt`, and manifest.
 - **Supabase authentication & onboarding** (`/login`, `/signup`, `/forgot-password`, `/onboarding`) with email/password, email verification, optional Google OAuth, and skippable style onboarding.
 - **Digital Wardrobe** (`/wardrobe`, `/wardrobe/[itemId]`) with private multi-image upload, mobile camera/gallery capture, category/color/status filters, search, laundry/archive states, and full editing.
-- **AI Vision Garment Analysis** powered by OpenAI Responses API structured outputs with Zod validation and manual override controls.
+- **AI Vision Garment Analysis** powered by Google Gemini multimodal structured outputs with Zod validation and manual override controls.
 - **Verified Outfit Recommendation Engine** (`/dashboard`, `/outfits`, `/outfits/[outfitId]`) using live Open-Meteo weather, strict database ID verification (never invents unowned or laundry items), item swapping, saving, and wear history logging.
 - **Conversational AI Stylist** (`/stylist`, `/stylist/[conversationId]`) with persistent conversations, relevant wardrobe context retrieval, and embedded verified outfit cards.
 - **Weekly Outfit Planner** (`/planner`), **Real Wardrobe Insights** (`/insights`), and **Profile, Data Export & Account Deletion** (`/profile`, `/settings`).
@@ -34,13 +34,13 @@ Closetly helps people dress better using the clothes they already own—no shopp
 
    Required for full production functionality:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - `SUPABASE_SECRET_KEY` (server-side account deletion & storage cleanup only)
    - `DATABASE_URL` (PostgreSQL connection string for Drizzle ORM)
-   - `OPENAI_API_KEY` (server-side only)
+   - `GEMINI_API_KEY` (server-side only, generated in Google AI Studio)
 
    Optional:
-   - `OPENAI_VISION_MODEL` / `OPENAI_STYLIST_MODEL` (defaults to `gpt-4o-mini`)
+   - `GEMINI_VISION_MODEL` / `GEMINI_OUTFIT_MODEL` / `GEMINI_STYLIST_MODEL` (defaults to `gemini-3.5-flash-lite`)
    - `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=true` (after enabling Google provider in Supabase Auth)
    - `RESEND_API_KEY` / `RESEND_FROM_EMAIL` (welcome email notifications)
 

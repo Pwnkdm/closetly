@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
+import { checkDatabaseConnectivity } from "@/lib/db";
 import { ensureUserProfile } from "@/features/profile/service";
 import { listWardrobeItems } from "@/features/wardrobe/service";
 import {
@@ -7,7 +8,7 @@ import {
   listOutfits,
 } from "@/features/outfit-engine/service";
 import { fetchCurrentWeather } from "@/lib/weather/open-meteo";
-import { isDatabaseConfigured, isOpenAiConfigured } from "@/lib/env";
+import { isDatabaseConfigured, isGeminiConfigured } from "@/lib/env";
 import { formatDisplayDate, getGreeting, getTodayInTimezone } from "@/lib/utils";
 import { WARDROBE_CATEGORIES } from "@/config/constants";
 import { DashboardOotd } from "@/features/outfit-engine/components/dashboard-ootd";
@@ -23,6 +24,29 @@ export default async function DashboardPage() {
       <ServiceNotice
         title="Database URL not configured"
         description="Set DATABASE_URL in your environment and run the Supabase SQL migration to load your personalized dashboard."
+      />
+    );
+  }
+
+  const connectivity = await checkDatabaseConnectivity();
+  if (!connectivity.ok) {
+    return (
+      <ServiceNotice
+        title={
+          connectivity.code === "DB_AUTH_FAILED"
+            ? "Database authentication failed"
+            : "Database connection unavailable"
+        }
+        description={connectivity.message}
+      />
+    );
+  }
+
+  if (!connectivity.hasProfilesTable) {
+    return (
+      <ServiceNotice
+        title="Database migration required"
+        description="Connected to PostgreSQL successfully, but the public schema tables have not been created yet. Run supabase/migrations/0001_initial_schema.sql in your Supabase SQL Editor, then refresh this page."
       />
     );
   }
@@ -69,7 +93,7 @@ export default async function DashboardPage() {
       recentItems={wardrobe.slice(0, 4)}
       categoryCounts={categoryCounts}
       availableCount={availableCount}
-      openaiConfigured={isOpenAiConfigured()}
+      geminiConfigured={isGeminiConfigured()}
     />
   );
 }

@@ -39,12 +39,12 @@ import type { WardrobeItemRecord } from "@/types";
 
 interface WardrobeBrowserProps {
   initialItems: WardrobeItemRecord[];
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
 }
 
 export function WardrobeBrowser({
   initialItems,
-  openaiConfigured,
+  geminiConfigured,
 }: WardrobeBrowserProps) {
   const router = useRouter();
   const [items, setItems] = useState<WardrobeItemRecord[]>(initialItems);
@@ -59,7 +59,7 @@ export function WardrobeBrowser({
   const [newCategory, setNewCategory] = useState<WardrobeCategory>("tops");
   const [subcategory, setSubcategory] = useState("Shirt");
   const [primaryColor, setPrimaryColor] = useState("White");
-  const [runAi, setRunAi] = useState(openaiConfigured);
+  const [runAi, setRunAi] = useState(geminiConfigured);
   const [saving, setSaving] = useState(false);
 
   const filtered = items.filter((item) => {
@@ -128,7 +128,7 @@ export function WardrobeBrowser({
 
         let finalItem = createdJson.item;
 
-        if (runAi && openaiConfigured) {
+        if (runAi && geminiConfigured) {
           toast.loading(`Analyzing "${finalItem.name}"...`, {
             id: `ai-${finalItem.id}`,
           });
@@ -404,7 +404,7 @@ export function WardrobeBrowser({
                   </FormField>
                 </div>
 
-                {openaiConfigured ? (
+                {geminiConfigured ? (
                   <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-xs text-charcoal">
                     <input
                       type="checkbox"
@@ -418,7 +418,7 @@ export function WardrobeBrowser({
                 ) : (
                   <ServiceNotice
                     title="Manual cataloging active"
-                    description="Add OPENAI_API_KEY on the server to enable automatic garment recognition."
+                    description="Add GEMINI_API_KEY on the server to enable automatic garment recognition."
                   />
                 )}
               </div>

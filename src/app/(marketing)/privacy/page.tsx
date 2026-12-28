@@ -37,8 +37,9 @@ export default function PrivacyPage() {
           <p>
             When you trigger garment analysis, outfit generation, or stylist
             conversations, only the relevant image or structured wardrobe
-            metadata is sent server-side to the configured OpenAI model to
-            fulfill your request. API keys are never exposed to client browsers.
+            metadata is sent server-side to the configured Google Gemini model
+            to fulfill your request. API keys and private image URLs are never
+            exposed to client browsers.
           </p>
         </section>
 

@@ -5,7 +5,7 @@ import { OutfitsManager } from "@/features/outfit-engine/components/outfits-mana
 import { listOutfits } from "@/features/outfit-engine/service";
 import { listWardrobeItems } from "@/features/wardrobe/service";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
-import { isDatabaseConfigured, isOpenAiConfigured } from "@/lib/env";
+import { isDatabaseConfigured, isGeminiConfigured } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Outfits",
@@ -36,7 +36,7 @@ export default async function OutfitsPage() {
       />
       <OutfitsManager
         initialOutfits={outfits}
-        openaiConfigured={isOpenAiConfigured()}
+        geminiConfigured={isGeminiConfigured()}
         availableCount={availableItems.length}
       />
     </div>

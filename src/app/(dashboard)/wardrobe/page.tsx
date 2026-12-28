@@ -4,7 +4,7 @@ import { ServiceNotice } from "@/components/shared/service-notice";
 import { WardrobeBrowser } from "@/features/wardrobe/components/wardrobe-browser";
 import { listWardrobeItems } from "@/features/wardrobe/service";
 import { requireUserOrRedirect } from "@/lib/supabase/auth";
-import { isDatabaseConfigured, isOpenAiConfigured } from "@/lib/env";
+import { isDatabaseConfigured, isGeminiConfigured } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Digital Wardrobe",
@@ -32,7 +32,7 @@ export default async function WardrobePage() {
       />
       <WardrobeBrowser
         initialItems={items}
-        openaiConfigured={isOpenAiConfigured()}
+        geminiConfigured={isGeminiConfigured()}
       />
     </div>
   );

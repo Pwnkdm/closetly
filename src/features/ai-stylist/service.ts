@@ -2,13 +2,7 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { stylistConversations, stylistMessages } from "@/lib/db/schema";
-import { getOpenAiClient } from "@/lib/openai/client";
-import {
-  AI_STYLIST_CHAT_JSON_SCHEMA,
-  STYLIST_CHAT_SYSTEM_PROMPT,
-} from "@/lib/openai/prompts";
-import { getAiModels } from "@/lib/env";
-import { aiStylistReplySchema } from "@/lib/validations";
+import { generateStylistReplyWithGemini } from "@/lib/ai/stylist";
 import { AppError } from "@/lib/utils/api-error";
 import { isValidUuid } from "@/lib/utils";
 import { selectRelevantWardrobeContext } from "@/features/outfit-engine/domain";
@@ -193,65 +187,38 @@ export async function sendStylistMessage(params: {
     maxItems: 30,
   });
 
-  const client = getOpenAiClient();
-  const { stylist } = getAiModels();
-
-  const contextBlock = JSON.stringify({
-    weather: params.weather
-      ? `${params.weather.temperature}°${params.weather.unit === "celsius" ? "C" : "F"}, ${params.weather.condition}`
-      : null,
-    preferences: params.preferences
-      ? {
-          styles: params.preferences.preferredStyles,
-          colors: params.preferences.favoriteColors,
-          fit: params.preferences.fitPreference,
-        }
-      : null,
-    providedWardrobeContext: relevantItems.map((item) => ({
-      wardrobeItemId: item.id,
-      name: item.name,
-      category: item.category,
-      subcategory: item.subcategory,
-      primaryColor: item.primaryColor,
-      style: item.style,
-      seasons: item.seasons,
-      status: item.status,
-    })),
-  });
-
-  const response = await client.responses.create({
-    model: stylist,
-    instructions: `${STYLIST_CHAT_SYSTEM_PROMPT}\n\nUSER CONTEXT:\n${contextBlock}`,
-    input: historyRows.map((m) => ({
-      role: m.role,
-      content: m.content,
-    })),
-    text: {
-      format: {
-        type: "json_schema",
-        name: "stylist_chat_reply",
-        strict: true,
-        schema: AI_STYLIST_CHAT_JSON_SCHEMA,
-      },
+  const reply = await generateStylistReplyWithGemini({
+    history: historyRows,
+    context: {
+      weather: params.weather
+        ? `${params.weather.temperature}°${params.weather.unit === "celsius" ? "C" : "F"}, ${params.weather.condition}`
+        : null,
+      preferences: params.preferences
+        ? {
+            styles: params.preferences.preferredStyles,
+            colors: params.preferences.favoriteColors,
+            fit: params.preferences.fitPreference,
+          }
+        : null,
+      providedWardrobeContext: relevantItems.map((item) => ({
+        wardrobeItemId: item.id,
+        name: item.name,
+        category: item.category,
+        subcategory: item.subcategory,
+        primaryColor: item.primaryColor,
+        style: item.style,
+        seasons: item.seasons,
+        status: item.status,
+      })),
     },
   });
 
-  const rawText = response.output_text?.trim();
-  if (!rawText) {
-    throw new AppError("AI stylist did not respond.", 502);
-  }
-
-  const parsed = aiStylistReplySchema.safeParse(JSON.parse(rawText));
-  if (!parsed.success) {
-    throw new AppError("AI stylist returned an invalid response.", 502);
-  }
-
   let persistedOutfit: OutfitRecord | null = null;
-  if (parsed.data.suggestedOutfit) {
+  if (reply.suggestedOutfit) {
     try {
       persistedOutfit = await persistVerifiedOutfit({
         userId: params.userId,
-        suggestion: parsed.data.suggestedOutfit,
+        suggestion: reply.suggestedOutfit,
         userWardrobe: params.wardrobe,
         source: "stylist",
       });
@@ -267,7 +234,7 @@ export async function sendStylistMessage(params: {
       conversationId: convId,
       userId: params.userId,
       role: "assistant",
-      content: parsed.data.message,
+      content: reply.message,
       suggestedOutfitId: persistedOutfit?.id ?? null,
     })
     .returning();

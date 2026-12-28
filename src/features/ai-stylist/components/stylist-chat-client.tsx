@@ -33,14 +33,14 @@ interface StylistChatClientProps {
   initialConversations: StylistConversationRecord[];
   activeConversationId?: string;
   initialMessages: StylistMessageRecord[];
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
 }
 
 export function StylistChatClient({
   initialConversations,
   activeConversationId,
   initialMessages,
-  openaiConfigured,
+  geminiConfigured,
 }: StylistChatClientProps) {
   const router = useRouter();
   const scrollEndRef = useRef<HTMLDivElement>(null);
@@ -226,11 +226,11 @@ export function StylistChatClient({
 
       {/* Main chat pane */}
       <section className="flex min-h-[60dvh] flex-col overflow-hidden rounded-xl border border-border bg-white lg:col-span-9 lg:min-h-[68dvh]">
-        {!openaiConfigured ? (
+        {!geminiConfigured ? (
           <div className="p-4">
             <ServiceNotice
-              title="OpenAI API key required for stylist chat"
-              description="Configure OPENAI_API_KEY in your server environment to chat with your personal AI stylist."
+              title="Gemini API key required for stylist chat"
+              description="Configure GEMINI_API_KEY in your server environment to chat with your personal AI stylist."
             />
           </div>
         ) : null}
@@ -254,7 +254,7 @@ export function StylistChatClient({
                   <button
                     key={prompt}
                     type="button"
-                    disabled={!openaiConfigured || sending}
+                    disabled={!geminiConfigured || sending}
                     onClick={() => void handleSend(prompt)}
                     className="min-h-10 rounded-full border border-border-strong bg-ivory px-4 text-xs text-charcoal transition-colors hover:bg-beige cursor-pointer disabled:opacity-50"
                   >
@@ -327,14 +327,14 @@ export function StylistChatClient({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask what to wear, swap shoes, or style a piece..."
-            disabled={sending || !openaiConfigured}
+            disabled={sending || !geminiConfigured}
             className="flex-1 bg-white"
             aria-label="Message your AI stylist"
           />
           <Button
             type="submit"
             size="icon"
-            disabled={sending || !openaiConfigured || !input.trim()}
+            disabled={sending || !geminiConfigured || !input.trim()}
             aria-label="Send message"
           >
             <Send className="h-4 w-4" />

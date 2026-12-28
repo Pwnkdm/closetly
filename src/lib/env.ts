@@ -3,7 +3,7 @@ import type { ServiceAvailability } from "@/types";
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
 }
 
@@ -11,8 +11,8 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }
 
-export function isOpenAiConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY);
+export function isGeminiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY);
 }
 
 export function isResendConfigured(): boolean {
@@ -30,16 +30,9 @@ export function getServiceAvailability(): ServiceAvailability {
   return {
     supabaseConfigured: isSupabaseConfigured(),
     databaseConfigured: isDatabaseConfigured(),
-    openaiConfigured: isOpenAiConfigured(),
+    geminiConfigured: isGeminiConfigured(),
     resendConfigured: isResendConfigured(),
     googleOauthEnabled: isGoogleOauthEnabled(),
-  };
-}
-
-export function getAiModels() {
-  return {
-    vision: process.env.OPENAI_VISION_MODEL || "gpt-4o-mini",
-    stylist: process.env.OPENAI_STYLIST_MODEL || "gpt-4o-mini",
   };
 }
 

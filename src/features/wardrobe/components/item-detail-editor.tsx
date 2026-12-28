@@ -41,12 +41,12 @@ import type { WardrobeItemRecord } from "@/types";
 
 interface ItemDetailEditorProps {
   initialItem: WardrobeItemRecord;
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
 }
 
 export function ItemDetailEditor({
   initialItem,
-  openaiConfigured,
+  geminiConfigured,
 }: ItemDetailEditorProps) {
   const router = useRouter();
   const [item, setItem] = useState(initialItem);
@@ -218,7 +218,7 @@ export function ItemDetailEditor({
             <Button
               size="sm"
               variant="accent"
-              disabled={analyzing || !openaiConfigured}
+              disabled={analyzing || !geminiConfigured}
               onClick={() => void handleAnalyze()}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -226,10 +226,10 @@ export function ItemDetailEditor({
             </Button>
           </div>
 
-          {!openaiConfigured ? (
+          {!geminiConfigured ? (
             <ServiceNotice
-              title="OpenAI vision not configured"
-              description="Add OPENAI_API_KEY in your server environment to analyze this garment automatically."
+              title="Gemini vision not configured"
+              description="Add GEMINI_API_KEY in your server environment to analyze this garment automatically."
             />
           ) : null}
 

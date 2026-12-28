@@ -25,7 +25,7 @@ export default async function DashboardLayout({
         <Logo href="/" />
         <ServiceNotice
           title="Environment configuration required"
-          description="Connect Supabase (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, DATABASE_URL) and OpenAI (OPENAI_API_KEY) to use private wardrobe authentication, storage, and AI styling. See .env.example and README.md for setup steps."
+          description="Connect Supabase (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, DATABASE_URL) and Google Gemini (GEMINI_API_KEY) to use private wardrobe authentication, storage, and AI styling. See .env.example and README.md for setup steps."
         />
         <div className="flex flex-wrap gap-3">
           <Button asChild>

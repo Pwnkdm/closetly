@@ -22,6 +22,7 @@ interface AuthFormProps {
   mode: "login" | "signup" | "forgot";
   supabaseConfigured: boolean;
   googleOauthEnabled: boolean;
+  skipEmailVerification?: boolean;
 }
 
 type LoginInput = z.infer<typeof loginSchema>;
@@ -32,16 +33,24 @@ export function AuthForm({
   mode,
   supabaseConfigured,
   googleOauthEnabled,
+  skipEmailVerification = false,
 }: AuthFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(
+  const callbackReason = searchParams.get("reason");
+  const initialError =
     searchParams.get("error") === "auth_callback"
-      ? "That verification link expired or could not be validated. Please try again."
-      : null
-  );
+      ? callbackReason === "pkce_verifier_missing"
+        ? "Open the verification link in the same browser where you signed up, or request a new link."
+        : callbackReason === "missing_params"
+          ? "The verification link was missing required parameters. Confirm your Supabase Redirect URLs include /auth/callback."
+          : "That verification link expired or could not be validated. Please request a new link or try signing in."
+      : null;
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
 
   const loginForm = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -112,6 +121,42 @@ export function AuthForm({
     setSubmitting(true);
     setErrorMessage(null);
     setInfoMessage(null);
+    setPendingEmail(null);
+
+    if (skipEmailVerification) {
+      try {
+        const res = await fetch("/api/auth/dev-signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        });
+        const json = (await res.json()) as { error?: string };
+        if (!res.ok) {
+          setSubmitting(false);
+          setErrorMessage(json.error || "Could not create account.");
+          return;
+        }
+
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: values.email,
+          password: values.password,
+        });
+        setSubmitting(false);
+        if (signInError) {
+          setErrorMessage(signInError.message);
+          return;
+        }
+
+        toast.success("Account created. Let’s set up your style profile.");
+        router.push("/onboarding");
+        router.refresh();
+        return;
+      } catch {
+        setSubmitting(false);
+        setErrorMessage("Could not create account. Please try again.");
+        return;
+      }
+    }
 
     const { data, error } = await supabase.auth.signUp({
       email: values.email,
@@ -135,9 +180,42 @@ export function AuthForm({
       return;
     }
 
+    // Supabase returns an empty identities array instead of an error when the email is already registered.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setErrorMessage(
+        "An account with this email already exists. Please sign in or reset your password."
+      );
+      return;
+    }
+
+    setPendingEmail(values.email);
     setInfoMessage(
-      "Check your inbox for a confirmation link to activate your account."
+      "Check your inbox (and spam folder) for a confirmation link to activate your account.",
     );
+  }
+
+  async function handleResendConfirmation() {
+    if (!pendingEmail) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setResending(true);
+    setErrorMessage(null);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: pendingEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+      },
+    });
+    setResending(false);
+
+    if (error) {
+      setErrorMessage(error.message);
+      return;
+    }
+
+    toast.success("Confirmation email resent. Check your inbox and spam folder.");
   }
 
   async function onForgot(values: ForgotInput) {
@@ -161,7 +239,7 @@ export function AuthForm({
     }
 
     setInfoMessage(
-      "If an account exists for that email, a password recovery link has been sent."
+      "If an account exists for that email, a password recovery link has been sent.",
     );
   }
 
@@ -187,7 +265,7 @@ export function AuthForm({
       {!supabaseConfigured ? (
         <ServiceNotice
           title="Supabase authentication not configured"
-          description="Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment to enable sign in, sign up, and password recovery."
+          description="Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in your environment to enable sign in, sign up, and password recovery."
         />
       ) : null}
 
@@ -203,9 +281,19 @@ export function AuthForm({
       {infoMessage ? (
         <div
           role="status"
-          className="rounded-md border border-olive/25 bg-olive-soft px-3.5 py-2.5 text-xs font-medium text-olive-dark"
+          className="space-y-2 rounded-md border border-olive/25 bg-olive-soft px-3.5 py-2.5 text-xs font-medium text-olive-dark"
         >
-          {infoMessage}
+          <p>{infoMessage}</p>
+          {mode === "signup" && pendingEmail ? (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void handleResendConfirmation()}
+              className="underline underline-offset-4 hover:text-charcoal disabled:opacity-50 cursor-pointer"
+            >
+              {resending ? "Resending..." : "Resend confirmation email"}
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -374,14 +462,20 @@ export function AuthForm({
         {mode === "login" ? (
           <>
             New to Closetly?{" "}
-            <Link href="/signup" className="font-medium text-charcoal underline underline-offset-4">
+            <Link
+              href="/signup"
+              className="font-medium text-charcoal underline underline-offset-4"
+            >
               Create an account
             </Link>
           </>
         ) : (
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-medium text-charcoal underline underline-offset-4">
+            <Link
+              href="/login"
+              className="font-medium text-charcoal underline underline-offset-4"
+            >
               Sign in
             </Link>
           </>
