@@ -35,7 +35,7 @@ Closetly helps people dress better using the clothes they already own—no shopp
    Required for full production functionality:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (server-side account deletion & storage cleanup only)
+   - `SUPABASE_SECRET_KEY` (server-side account deletion & storage cleanup only)
    - `DATABASE_URL` (PostgreSQL connection string for Drizzle ORM)
    - `OPENAI_API_KEY` (server-side only)
 
@@ -60,14 +60,14 @@ Closetly helps people dress better using the clothes they already own—no shopp
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start Next.js dev server with Turbopack |
+| Command             | Purpose                                         |
+| ------------------- | ----------------------------------------------- |
+| `npm run dev`       | Start Next.js dev server with Turbopack         |
 | `npm run typecheck` | Run strict TypeScript checking (`tsc --noEmit`) |
-| `npm run lint` | Run ESLint across the repository |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright mobile & desktop E2E smoke tests |
-| `npm run build` | Build production Next.js bundle |
+| `npm run lint`      | Run ESLint across the repository                |
+| `npm test`          | Run Vitest unit tests                           |
+| `npm run test:e2e`  | Run Playwright mobile & desktop E2E smoke tests |
+| `npm run build`     | Build production Next.js bundle                 |
 
 ## Deployment (Vercel)
 

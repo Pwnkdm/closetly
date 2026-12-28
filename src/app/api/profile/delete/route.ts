@@ -15,9 +15,9 @@ export async function DELETE() {
     const admin = createSupabaseAdminClient();
     if (!admin) {
       throw new AppError(
-        "Account deletion requires SUPABASE_SERVICE_ROLE_KEY to be configured on the server.",
+        "Account deletion requires SUPABASE_SECRET_KEY to be configured on the server.",
         503,
-        "SERVICE_UNCONFIGURED"
+        "SERVICE_UNCONFIGURED",
       );
     }
 
